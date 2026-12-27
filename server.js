@@ -23,7 +23,7 @@ const SESSION_MS = 24 * 60 * 60 * 1000;
 // ---- Middleware ------------------------------------------------------------
 app.use(cors({ origin: process.env.CORS_ORIGIN || true }));
 app.use(express.json({ limit: "1mb" }));
-app.use(express.static(path.join(__dirname, "public")));
+app.use(express.static(__dirname));
 
 const loginLimiter = rateLimit({
   windowMs: 60_000,
@@ -67,7 +67,6 @@ function cacheGet(key) {
 function cacheSet(key, data) {
   candleCache.set(key, { data, exp: Date.now() + CACHE_MS });
   if (candleCache.size > 500) {
-    // drop oldest
     const firstKey = candleCache.keys().next().value;
     candleCache.delete(firstKey);
   }
