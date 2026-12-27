@@ -263,7 +263,6 @@ let currentActiveSignal=null;
 
 const $=id=>document.getElementById(id);
 
-// ---- Token helpers ---------------------------------------------------------
 const TOKEN_KEY='gptGateToken';
 function getToken(){ return localStorage.getItem(TOKEN_KEY)||''; }
 function setToken(t){ if(t) localStorage.setItem(TOKEN_KEY,t); else localStorage.removeItem(TOKEN_KEY); }
@@ -275,7 +274,6 @@ function authHeaders(extra){
   return h;
 }
 
-// ---- Password gate ---------------------------------------------------------
 if(getToken()){
   $('gate').classList.add('hidden');
 }
@@ -305,7 +303,6 @@ $('gatePass').addEventListener('keydown',e=>{
   if(e.key==='Enter')$('gateBtn').click();
 });
 
-// ---- Logout ----------------------------------------------------------------
 $('logoutBtn').onclick=async()=>{
   try{
     await fetch('/api/logout',{
@@ -442,18 +439,6 @@ expiryEndsAt=0;
 };
 });
 
-$('tf').onchange=()=>{
-  selectedTimeframe=$('tf').value;
-  document.querySelectorAll('#expiry button').forEach(x=>{
-    x.classList.toggle('active', x.dataset.tf===selectedTimeframe);
-  });
-  if(expiryEndsAt){
-    $('expiryText').textContent='Timeframe changed — refresh signal';
-    stopExpiryTimer();
-    expiryEndsAt=0;
-  }
-};
-
 $('pairToggle').onclick=()=>{
 let i=choices.indexOf(pair);
 pair=choices[(i+1)%choices.length];
@@ -488,7 +473,19 @@ $('style').onchange=()=>{ localStorage.setItem('gptStyle',$('style').value); };
 
 $('tf').value=localStorage.getItem('gptTf')||selectedTimeframe;
 selectedTimeframe=$('tf').value;
-$('tf').onchange=()=>{ localStorage.setItem('gptTf',$('tf').value); };
+
+$('tf').onchange=()=>{
+  localStorage.setItem('gptTf',$('tf').value);
+  selectedTimeframe=$('tf').value;
+  document.querySelectorAll('#expiry button').forEach(x=>{
+    x.classList.toggle('active', x.dataset.tf===selectedTimeframe);
+  });
+  if(expiryEndsAt){
+    $('expiryText').textContent='Timeframe changed — refresh signal';
+    stopExpiryTimer();
+    expiryEndsAt=0;
+  }
+};
 
 function getApiKey(){
 return $('apiKey').value.trim()||localStorage.getItem('gptTradeApiKey')||'';
